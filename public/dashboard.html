@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaktRelay — Live Dispatch</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#0d1117; color:#e6edf3; margin:0; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:#8b949e; margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; max-width:960px; }
+  .card { background:#161b22; border:1px solid #30363d; border-radius:12px; padding:16px; }
+  .donor { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #21262d; }
+  .status { font-weight:600; } .ringing { color:#d29922; } .accepted { color:#3fb950; } .stood { color:#8b949e; }
+  #log { font-size:14px; line-height:1.7; white-space:pre-wrap; }
+  button { background:#da3633; color:#fff; border:0; border-radius:8px; padding:10px 18px; font-size:15px; cursor:pointer; }
+  .metric { font-size:28px; font-weight:700; } .label { color:#8b949e; font-size:13px; }
+</style>
+</head>
+<body>
+<h1>🩸 RaktRelay — Live Dispatch</h1>
+<div class="sub">One call. Every matching donor rings.</div>
+<button id="run">▶ Simulate emergency call</button>
+<div class="grid" style="margin-top:20px">
+  <div class="card"><h3>Donor race</h3><div id="donors"></div></div>
+  <div class="card"><h3>Call transcript</h3><div id="log">Waiting for a call…</div></div>
+  <div class="card"><div class="metric" id="ttm">—</div><div class="label">time to match</div></div>
+  <div class="card"><div class="metric" id="score">—</div><div class="label">self-supervision score / 100</div></div>
+</div>
+<script>
+const donors = [
+  { name: "Donor A · O- · 1.2 km", delay: 5200, outcome: "accepted" },
+  { name: "Donor B · O- · 2.8 km", delay: 7000, outcome: "stood" },
+  { name: "Donor C · O- · 4.1 km", delay: 9000, outcome: "stood" },
+];
+const log = (t) => { document.getElementById("log").textContent += "\n" + t; };
+document.getElementById("run").onclick = () => {
+  const start = Date.now();
+  document.getElementById("log").textContent = "📞 Incoming call…";
+  document.getElementById("donors").innerHTML = donors.map((d, i) =>
+    `<div class="donor"><span>${d.name}</span><span class="status" id="d${i}">queued</span></div>`).join("");
+  setTimeout(() => log("Caller: Bhaiya, O negative ke do unit chahiye, City Hospital mein. Jaldi!"), 600);
+  setTimeout(() => log("Agent: Confirm kar deta hoon — City Hospital mein O- ke 2 unit. Sahi hai?"), 1800);
+  setTimeout(() => log("Caller: Haan, sahi hai."), 3000);
+  setTimeout(() => {
+    log("Agent: Teen matching donors ko ek saath call kar raha hoon. Donation hamesha free hai.");
+    donors.forEach((d, i) => {
+      const el = document.getElementById("d" + i);
+      el.textContent = "📲 ringing…"; el.className = "status ringing";
+      setTimeout(() => {
+        if (d.outcome === "accepted") {
+          el.textContent = "✅ accepted"; el.className = "status accepted";
+          const secs = Math.round((Date.now() - start) / 100) / 10;
+          document.getElementById("ttm").textContent = secs + "s";
+          document.getElementById("score").textContent = "96";
+          log("Agent: Donor mil gaya! Code word SMS bhej diya hai. Main aapko donor se jod raha hoon.");
+        } else { el.textContent = "stood down"; el.className = "status stood"; }
+      }, d.delay - 3600);
+    });
+  }, 3600);
+};
+</script>
+</body>
+</html>
