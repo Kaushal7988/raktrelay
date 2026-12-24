@@ -1,0 +1,27 @@
+# Render deployment blueprint (free tier friendly).
+# After deploy, set RELAY_WS_URL=wss://<service>.onrender.com/relay and
+# PUBLIC_BASE_URL=https://<service>.onrender.com in the dashboard,
+# then point the Twilio number's voice webhook at /twiml.
+services:
+  - type: web
+    name: raktrelay
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: RELAY_WS_URL
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+      - key: LLM_API_KEY
+        sync: false

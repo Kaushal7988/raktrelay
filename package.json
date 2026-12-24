@@ -1,0 +1,19 @@
+{
+  "description": "One call. Every matching donor rings. Voice dispatcher for urgent blood-donor search.",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "name": "raktrelay",
+  "private": true,
+  "scripts": {
+    "demo": "node src/demo.js",
+    "test": "node --test",
+    "start": "node src/server.js",
+    "eval": "node eval/run.js"
+  },
+  "version": "0.1.0",
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}
